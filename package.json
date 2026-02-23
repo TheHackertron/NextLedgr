@@ -1,0 +1,23 @@
+{
+  "name": "nextledgr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NextLedgr — Personal Finance Dashboard",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "web"
+  ],
+  "scripts": {
+    "dev": "docker-compose up --build",
+    "dev:web": "npm run dev --workspace=web",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "eslint . --ext .ts,.tsx",
+    "clean": "rm -rf node_modules packages/*/node_modules services/*/node_modules web/node_modules"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": ["finance", "dashboard", "mern"],
+  "license": "MIT"
+}

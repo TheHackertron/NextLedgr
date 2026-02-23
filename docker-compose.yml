@@ -1,0 +1,180 @@
+version: '3.9'
+
+services:
+  # ---- Infrastructure ----
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v23.3.6
+    command:
+      - redpanda start
+      - --mode dev-container
+      - --smp 1
+      - --memory 512M
+      - --default-log-level=warn
+      - --advertise-kafka-addr redpanda:9092
+    ports:
+      - "9092:9092"
+      - "8081:8081"
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+    healthcheck:
+      test: [ "CMD-SHELL", "rpk cluster health | grep -q 'HEALTHY'" ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  # ---- API Gateway ----
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    ports:
+      - "${GATEWAY_PORT:-3000}:3000"
+    env_file: .env
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./services/gateway/src:/app/services/gateway/src
+      - ./packages:/app/packages
+
+  # ---- Microservices ----
+  user-service:
+    build:
+      context: .
+      dockerfile: services/user/Dockerfile
+    ports:
+      - "${USER_SERVICE_PORT:-3001}:3001"
+    env_file: .env
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./services/user/src:/app/services/user/src
+      - ./packages:/app/packages
+
+  account-service:
+    build:
+      context: .
+      dockerfile: services/account/Dockerfile
+    ports:
+      - "${ACCOUNT_SERVICE_PORT:-3002}:3002"
+    env_file: .env
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./services/account/src:/app/services/account/src
+      - ./packages:/app/packages
+
+  transaction-service:
+    build:
+      context: .
+      dockerfile: services/transaction/Dockerfile
+    ports:
+      - "${TRANSACTION_SERVICE_PORT:-3003}:3003"
+    env_file: .env
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./services/transaction/src:/app/services/transaction/src
+      - ./packages:/app/packages
+
+  budget-service:
+    build:
+      context: .
+      dockerfile: services/budget/Dockerfile
+    ports:
+      - "${BUDGET_SERVICE_PORT:-3004}:3004"
+    env_file: .env
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./services/budget/src:/app/services/budget/src
+      - ./packages:/app/packages
+
+  goal-service:
+    build:
+      context: .
+      dockerfile: services/goal/Dockerfile
+    ports:
+      - "${GOAL_SERVICE_PORT:-3005}:3005"
+    env_file: .env
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./services/goal/src:/app/services/goal/src
+      - ./packages:/app/packages
+
+  analytics-service:
+    build:
+      context: .
+      dockerfile: services/analytics/Dockerfile
+    ports:
+      - "${ANALYTICS_SERVICE_PORT:-3006}:3006"
+    env_file: .env
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./services/analytics/src:/app/services/analytics/src
+      - ./packages:/app/packages
+
+  sync-service:
+    build:
+      context: .
+      dockerfile: services/sync/Dockerfile
+    ports:
+      - "${SYNC_SERVICE_PORT:-3007}:3007"
+    env_file: .env
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./services/sync/src:/app/services/sync/src
+      - ./packages:/app/packages
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: services/notification/Dockerfile
+    ports:
+      - "${NOTIFICATION_SERVICE_PORT:-3008}:3008"
+    env_file: .env
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./services/notification/src:/app/services/notification/src
+      - ./packages:/app/packages
+
+volumes:
+  mongo_data:
+  redis_data:
+  redpanda_data:

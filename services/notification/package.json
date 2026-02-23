@@ -1,0 +1,22 @@
+{
+    "name": "@nextledgr/notification-service",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "dev": "npx ts-node --transpile-only src/index.ts",
+        "build": "tsc",
+        "start": "node dist/index.js"
+    },
+    "dependencies": {
+        "@nextledgr/shared-types": "*",
+        "@nextledgr/shared-utils": "*",
+        "dotenv": "^16.3.1",
+        "ioredis": "^5.3.2",
+        "pino-http": "^8.6.1",
+        "handlebars": "^4.7.8"
+    },
+    "devDependencies": {
+        "ts-node": "^10.9.2",
+        "typescript": "^5.3.3"
+    }
+}
